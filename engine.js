@@ -20,7 +20,11 @@
  *     (combo broken).
  *  6. Final round: overtaking the leader requires beating them by 50+.
  *     Winner = leader after every remaining player has had their final turn.
- *  7. A player is NOT forced to keep every scoring die on a roll.
+ *  8. Three-pairs choice (Crystal's rule, 2026-12-09): four of a kind + a
+ *     pair on a fresh six can be played EITHER as doubles/three pairs
+ *     (1000, all six kept, AND ROLLING) OR as the four-of-a-kind table
+ *     value (keep the four, roll the other two). The player chooses;
+ *     the computer takes the higher of the two.
  */
 
 const THREE_OAK = { 1: 1000, 2: 200, 3: 300, 4: 400, 5: 500, 6: 600 };
@@ -56,6 +60,18 @@ function isThreePairs(dice) {
   if (dice.length !== 6) return false;
   const vals = Object.values(countValues(dice));
   return vals.length === 3 && vals.every(n => n === 2);
+}
+
+// Loose three pairs: the six dice split into three pairs — either three
+// different pairs (2-2-4-4-6-6) or four of a kind + a pair (4-4-4-4-2-2).
+// Six of a kind is an instant win, handled elsewhere — it is NOT loose
+// three pairs. (Crystal's rule, 2026-12-09: the player may play
+// four-of-a-kind + a pair as doubles/three pairs OR as the set.)
+function isLooseThreePairs(dice) {
+  if (dice.length !== 6) return false;
+  const vals = Object.values(countValues(dice)).sort((a, b) => a - b);
+  return (vals.length === 3 && vals.every(n => n === 2)) ||
+         (vals.length === 2 && vals[0] === 2 && vals[1] === 4);
 }
 
 function allSame(dice) {
@@ -242,10 +258,14 @@ function keep(game, indices) {
   let combo = null;
   let delta = 0;
 
-  // Combo claim: all six fresh dice kept at once.
+  // Combo claim: all six fresh dice kept at once. A straight scores
+  // 1500; three pairs scores 1000 — and a loose three pairs (four of a
+  // kind + a pair) may be claimed as three pairs too, at the player's
+  // choice (Crystal's rule, 2026-12-09). Keeping only the four-of-a-kind
+  // instead scores the table value via the normal path below.
   if (t.freshSix && selected.length === 6) {
     if (isStraight(selected)) { combo = 'straight'; delta = STRAIGHT_SCORE; }
-    else if (isThreePairs(selected)) { combo = 'threePairs'; delta = THREE_PAIRS_SCORE; }
+    else if (isLooseThreePairs(selected)) { combo = 'threePairs'; delta = THREE_PAIRS_SCORE; }
   }
 
   if (!combo) {
@@ -426,6 +446,7 @@ module.exports = {
   faceTotal,
   isStraight,
   isThreePairs,
+  isLooseThreePairs,
   allSame,
   countValues,
   constants: { THREE_OAK, FOUR_OAK, FIVE_OAK, STRAIGHT_SCORE, THREE_PAIRS_SCORE, WIN_GOAL, BANK_MIN, OVERTAKE_MARGIN },
