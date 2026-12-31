@@ -1,0 +1,20 @@
+{
+  "name": "farkle-server",
+  "version": "0.1.0",
+  "description": "Progressive Farkle multiplayer server \u2014 authoritative game engine, rooms, accounts, levels.",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test game/engine.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "pg": "^8.23.1"
+  }
+}
